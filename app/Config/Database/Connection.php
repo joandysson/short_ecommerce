@@ -18,13 +18,13 @@ abstract class Connection extends PDO
 
     function __construct()
     {
-        self::connect();
+        self::connectDatabase();
     }
 
     /**
      * @return PDO
      */
-    private static function connect(): PDO
+    private static function connectDatabase(): PDO
     {
         try {
             $db = getenv();
@@ -46,7 +46,7 @@ abstract class Connection extends PDO
      * @param array $arrayData
      * @return boolean
      */
-    public static function insert(string $table, string $fields, string $data, array $arrayData = null): void
+    public static function insert(string $table, string $fields, string $data, ?array $arrayData = null): void
     {
         self::$conn->beginTransaction();
         try {
