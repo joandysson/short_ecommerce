@@ -1,12 +1,10 @@
 var gulp = require("gulp"),
-  sass = require("gulp-sass"),
-  sourcemaps = require("gulp-sourcemaps"),
-  autoprefixer = require("gulp-autoprefixer"),
+  sass = require("gulp-sass")(require("sass")),
   rename = require("gulp-rename"),
   concat = require("gulp-concat"),
   cleanCSS = require("gulp-clean-css"),
   include = require("gulp-include"),
-  uglify = require("gulp-uglify-es").default;
+  uglify = require("gulp-terser");
 function swallowError(error) {
   // If you want details of the error in the console
   console.log(error.toString());
@@ -19,12 +17,14 @@ var sassOptions = {
 };
 
 //SASS
-gulp.task("sass", function () {
-  return gulp
+gulp.task("sass", async function () {
+  const { default: autoprefixer } = await import("gulp-autoprefixer");
+  const { finished } = require("node:stream/promises");
+  await finished(gulp
     .src([
       "public/src/sass/pages/*.scss",
       "public/src/sass/pages/layout/global.scss",
-    ], {allowEmpty: true})
+    ], {allowEmpty: true, sourcemaps: true})
     .pipe(sass(sassOptions).on("error", sass.logError))
     .pipe(
       autoprefixer({
@@ -34,13 +34,7 @@ gulp.task("sass", function () {
     )
     .pipe(rename({ suffix: ".min" }))
     .pipe(cleanCSS({ compatibility: "ie8" }))
-    .pipe(
-      sourcemaps.write("/", {
-        includeContent: false,
-        sourceRoot: "../../assets/css/sass",
-      })
-    )
-    .pipe(gulp.dest("public/assets/css/"));
+    .pipe(gulp.dest("public/assets/css/", { sourcemaps: "." })));
 });
 
 gulp.task("scripts", function () {
